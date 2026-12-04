@@ -137,9 +137,13 @@ Open the application using the Android emulator.
 | OCR | POST | /ocr | 8000 |
 | Classification | POST | /classify | 8001 |
 | Captioning | POST | /caption | 8002 |
+| Docker OCR | POST | /ocr | 8003 |
 
 The Android emulator accesses the local backend servers
 using the host address 10.0.2.2.
+
+The default local OCR backend uses port 8000.
+The Docker OCR backend is exposed on host port 8003.
 
 ## Testing
 
@@ -166,10 +170,78 @@ file for container-based deployment.
 The Dockerfile installs Tesseract OCR and the required
 Python dependencies in a Linux environment.
 
-Docker build and cloud deployment testing are pending.
+### Build the Docker Image
+
+Start Docker Desktop.
+
+From the project root:
+
+    cd backend
+    docker build -t mini-project3-ocr .
+
+### Run the Docker Container
+
+    docker run -d -p 8003:8000 --name mini-project3-ocr-container mini-project3-ocr
+
+The container runs the FastAPI server on internal port 8000
+and exposes it on host port 8003.
+
+### Verify the Running Container
+
+    docker ps
+
+### Access the API
+
+Swagger API documentation:
+
+    http://localhost:8003/docs
+
+OCR endpoint:
+
+    http://localhost:8003/ocr
+
+Android emulator Docker OCR endpoint:
+
+    http://10.0.2.2:8003/ocr
+
+To use the Docker OCR backend from the mobile application,
+configure the OCR request URL to use port 8003 instead
+of port 8000.
+
+### Dependency Compatibility
+
+During Docker testing, a compatibility issue between
+FastAPI and OpenTelemetry caused HTTP 500 errors.
+
+The issue was resolved by pinning the opentelemetry-api
+dependency to version 1.45.3 in requirements.txt
+and rebuilding the Docker image.
+
+### Docker Testing Results
+
+- Docker image successfully built.
+- Docker container successfully started.
+- Swagger API documentation successfully accessed.
+- OCR tested using a Walmart receipt image.
+- API returned HTTP status 200.
+- Text was successfully extracted from the receipt.
+
+### Stop the Docker Container
+
+    docker stop mini-project3-ocr-container
+
+### Restart the Docker Container
+
+    docker start mini-project3-ocr-container
+
+### Deployment Status
+
+Local Docker deployment has been successfully tested.
 
 The current Docker configuration supports OCR only.
 Machine learning and captioning run separately.
+
+Cloud deployment is pending.
 
 ## Conclusion
 
@@ -177,3 +249,6 @@ This project demonstrates the integration of mobile
 application development, optical character recognition,
 image classification, image captioning, and Python APIs
 within a single mobile application.
+
+The project also demonstrates successful containerization
+and local Docker deployment of the OCR backend.
