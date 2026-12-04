@@ -32,10 +32,35 @@ yarn-error.*
 
 # local env files
 .env*.local
+.env
+.env.*
+!.env.example
 
 # typescript
 *.tsbuildinfo
 
 # generated native folders
-/ios
 /android
+/ios
+
+# Python virtual environments
+backend/venv/
+backend/ml_env/
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Python testing and tool caches
+.pytest_cache/
+.mypy_cache/
+
+# AI model cache
+.cache/
+
+# Windows generated files
+Thumbs.db
+Desktop.ini
