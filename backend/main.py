@@ -44,7 +44,7 @@ async def ocr(file: UploadFile = File(...)):
             image,
             lang="eng",
             config="--psm 6",
-            timeout=15
+            timeout=60
         )
 
         return {"text": text}
