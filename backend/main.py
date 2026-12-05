@@ -1,5 +1,6 @@
-from fastapi import FastAPI, File, UploadFile
-from PIL import Image, ImageOps
+
+from fastapi import FastAPI, File, UploadFile, HTTPException
+from PIL import Image, ImageOps, UnidentifiedImageError
 import pytesseract
 import io
 import platform
@@ -20,17 +21,48 @@ def home():
 
 @app.post("/ocr")
 async def ocr(file: UploadFile = File(...)):
-    contents = await file.read()
+    try:
+        contents = await file.read()
 
-    image = Image.open(io.BytesIO(contents))
+        # Open the uploaded image
+        image = Image.open(io.BytesIO(contents))
 
-    # Convert image to grayscale
-    image = image.convert("L")
+        # Correct camera image orientation
+        image = ImageOps.exif_transpose(image)
 
-    # Automatically improve image contrast
-    image = ImageOps.autocontrast(image)
+        # Resize large images while preserving aspect ratio
+        image.thumbnail((2000, 2000))
 
-    # Extract text using Tesseract
-    text = pytesseract.image_to_string(image)
+        # Convert image to grayscale
+        image = image.convert("L")
 
-    return {"text": text}
+        # Automatically improve image contrast
+        image = ImageOps.autocontrast(image)
+
+        # Extract text using improved OCR configuration
+        text = pytesseract.image_to_string(
+            image,
+            lang="eng",
+            config="--psm 6",
+            timeout=15
+        )
+
+        return {"text": text}
+
+    except UnidentifiedImageError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid image file."
+        )
+
+    except RuntimeError:
+        raise HTTPException(
+            status_code=504,
+            detail="OCR processing failed or timed out."
+        )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail="OCR processing failed."
+        )
