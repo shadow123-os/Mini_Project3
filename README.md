@@ -1,3 +1,4 @@
+
 # Mini Project 3 - AI Photo Processing Application
 
 ## Project Overview
@@ -69,9 +70,13 @@ FastAPI backends.
     ├── styles/
     │   └── styles.js
     ├── assets/
+    ├── .env.local
     ├── .gitignore
     ├── package.json
     └── README.md
+
+The .env.local file is created locally and is not
+included in the GitHub repository.
 
 ## Installation
 
@@ -99,7 +104,7 @@ Create the ML environment using Python 3.13:
 
 ## Running the Application
 
-Run each backend in a separate terminal.
+Run each required backend in a separate terminal.
 
 ### OCR Backend
 
@@ -107,6 +112,9 @@ From the backend directory:
 
     .\venv\Scripts\Activate.ps1
     python -m uvicorn main:app --host 127.0.0.1 --port 8000
+
+This local Python backend is an alternative to the
+Dockerized OCR backend.
 
 ### Machine Learning Backend
 
@@ -204,9 +212,38 @@ Android emulator Docker OCR endpoint:
 
     http://10.0.2.2:8003/ocr
 
-To use the Docker OCR backend from the mobile application,
-configure the OCR request URL to use port 8003 instead
-of port 8000.
+### Configurable OCR Endpoint
+
+The mobile application supports a configurable OCR API
+endpoint using an Expo environment variable.
+
+Create a `.env.local` file in the project root containing:
+
+    EXPO_PUBLIC_OCR_URL=http://10.0.2.2:8003/ocr
+
+This configuration connects the Android emulator to the
+Dockerized OCR backend without manually changing the
+application source code.
+
+Restart Expo after configuring the environment variable:
+
+    npx expo start --clear
+
+Without the environment variable, the application defaults
+to the local Python OCR backend on port 8000.
+
+To switch back to the local Python OCR backend, remove
+the environment variable or change its value to:
+
+    EXPO_PUBLIC_OCR_URL=http://10.0.2.2:8000/ocr
+
+Restart Expo after changing the configuration.
+
+The `.env.local` file is excluded from Git through
+the `.gitignore` configuration.
+
+Expo public environment variables are included in the
+application bundle and should not contain secrets.
 
 ### Dependency Compatibility
 
@@ -225,6 +262,18 @@ and rebuilding the Docker image.
 - OCR tested using a Walmart receipt image.
 - API returned HTTP status 200.
 - Text was successfully extracted from the receipt.
+- Configurable OCR endpoint successfully implemented.
+- Android emulator successfully connected to Docker.
+- Extracted text successfully displayed in the mobile application.
+- Docker logs confirmed successful POST /ocr requests.
+
+### Verify Docker Logs
+
+    docker logs --tail 15 mini-project3-ocr-container
+
+Successful OCR requests appear in the container logs as:
+
+    POST /ocr HTTP/1.1 200 OK
 
 ### Stop the Docker Container
 
@@ -238,6 +287,10 @@ and rebuilding the Docker image.
 
 Local Docker deployment has been successfully tested.
 
+End-to-end communication between the Android mobile
+application and the Dockerized OCR backend has also
+been successfully tested.
+
 The current Docker configuration supports OCR only.
 Machine learning and captioning run separately.
 
@@ -250,5 +303,7 @@ application development, optical character recognition,
 image classification, image captioning, and Python APIs
 within a single mobile application.
 
-The project also demonstrates successful containerization
-and local Docker deployment of the OCR backend.
+The project also demonstrates successful containerization,
+local Docker deployment, configurable API endpoints,
+and end-to-end communication between the mobile
+application and the Dockerized OCR backend.

@@ -47,7 +47,7 @@ export default function PhotoOCR() {
       formData.append('file', file);
 
       const response = await fetch(
-        'http://10.0.2.2:8000/ocr',
+        process.env.EXPO_PUBLIC_OCR_URL || 'http://10.0.2.2:8000/ocr',
         {
           method: 'POST',
           body: formData,
